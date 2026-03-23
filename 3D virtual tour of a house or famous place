@@ -1,0 +1,48 @@
+MainActivity.java
+package com.example.artour;
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+import com.google.ar.sceneform.ux.ArFragment;
+import com.google.ar.sceneform.rendering.ModelRenderable;
+import com.google.ar.sceneform.AnchorNode;
+import com.google.ar.core.Anchor;
+import com.google.ar.sceneform.math.Vector3;
+import com.google.ar.sceneform.Node;
+public class MainActivity extends AppCompatActivity {
+    private ArFragment arFragment;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        arFragment = (ArFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.arFragment);
+        arFragment.setOnTapArPlaneListener((hitResult, plane, motionEvent) -> {
+            Anchor anchor = hitResult.createAnchor();
+            AnchorNode anchorNode = new AnchorNode(anchor);
+            anchorNode.setParent(arFragment.getArSceneView().getScene());
+            ModelRenderable.builder()
+                    .setSource(this, R.raw.house)
+                    .build()
+                    .thenAccept(renderable -> {
+                        Node node = new Node();
+                        node.setRenderable(renderable);
+                        node.setLocalPosition(new Vector3(0f, 0f, 0f));
+                        anchorNode.addChild(node);
+                    });
+        });
+    }
+}
+activity_main.xml
+<fragment
+    android:id="@+id/arFragment"
+    android:name="com.google.ar.sceneform.ux.ArFragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"/>
+AndroidManifest.xml (Required Permissions)
+<uses-permission android:name="android.permission.CAMERA"/>
+<uses-feature
+    android:name="android.hardware.camera.ar"
+    android:required="true"/>
+<meta-data
+    android:name="com.google.ar.core"
+    android:value="required"/>
